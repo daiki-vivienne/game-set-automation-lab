@@ -92,7 +92,8 @@ public class GameStateTests
         string[] mapRows = new string[] { "#####", "#...#", "#...#", "#####" };
         FixedMap map = new FixedMap(mapRows);
         GameState game = new GameState(3, 1, Direction.Up);
-        game.Move(Direction.Right, map);
+        ActorMoved moveResult = game.Move(Direction.Right, map);
+        Assert.That(moveResult, Is.Null);
         Assert.That(game.X, Is.EqualTo(3));
         Assert.That(game.Y, Is.EqualTo(1));
         Assert.That(game.Facing, Is.EqualTo(Direction.Right));
@@ -107,7 +108,8 @@ public class GameStateTests
         string[] mapRows = new string[] { "#####", "#...#", "#....", "#####" };
         FixedMap map = new FixedMap(mapRows);
         GameState game = new GameState(4, 1, Direction.Up);
-        game.Move(Direction.Right, map);
+        ActorMoved moveResult = game.Move(Direction.Right, map);
+        Assert.That(moveResult, Is.Null);
         Assert.That(game.X, Is.EqualTo(4));
         Assert.That(game.Y, Is.EqualTo(1));
         Assert.That(game.Facing, Is.EqualTo(Direction.Right));

@@ -1,12 +1,12 @@
 # game-set-automation-lab 現在の状況
 
-最終更新 2026-11-21（Day41の移動結果の接続と成功ケースのテスト）
+最終更新 2026-11-25（Day42の壁・地図外への移動結果のテスト）
 
 ## 現在地と次の一手
 
-Milestone 3「Unityへ表示する動く骨組み」を進めている。`GameState.Move` は床へ進めると `ActorMoved` を返す。右へ1マス進んだとき、その戻り値から移動元 `(2, 1)` と移動先 `(3, 1)` を読み取れることをテストで確認した。`SampleScene` ではDay40までに四方向への移動を手動で確認している。
+Milestone 3「Unityへ表示する動く骨組み」を進めている。CoreのEditModeテストで、床へ進むと `GameState.Move` が移動前後の座標を持つ `ActorMoved` を返し、壁や地図外では `null` を返すことを確認した。`SampleScene` ではDay40までに四方向への移動を手動で確認している。
 
-次は既存の壁テストで、壁に向かって `Move` を呼ぶと、位置・向き・ターン数が仕様どおりになり、戻り値が `null` になることを確認する。
+次は `PlayerPositionPreview` が `Move` を呼ぶ箇所を読み、現状の入力ログと移動結果の違いを確認する。そのうえで、Unity側で移動結果を何に使うか整理する。
 
 ## 実装済みと設計上の前提
 
@@ -20,7 +20,7 @@ Milestone 3「Unityへ表示する動く骨組み」を進めている。`GameSt
 
 | 確認 | 対象と結果 |
 |---|---|
-| エディター外のNUnit実行（Day41、2026-11-21） | Unity同梱のMonoとNUnitで `Vivienne.EditModeTests.dll` を実行。新規 `MoveRightOnFloorReturnsBeforeAndAfterCoordinates` と既存14件の計15件が成功。失敗0件・スキップ0件。 |
+| UnityのコマンドラインEditMode（Day42、2026-11-25） | Unity 6000.3.24f1を `-batchmode -nographics -runTests -testPlatform EditMode` で起動し、`Vivienne.EditModeTests.dll` の15件がすべて成功。失敗0件・スキップ0件。壁・地図外の既存テストで、1回の `Move` に対し `null` の戻り値、位置維持、向きの更新、ターン数0を確認した。 |
 | Unityの手動Play（Day40、2026-11-20） | 上下の中央を床にした確認用の文字地図で、本人が同じ開始位置 `(2, 1, -0.5)` から、Wで `(2, 2, -0.5)`、Sで `(2, 0, -0.5)` へ1マス進むことと、地図外に出ないことを確認した。確認後は元の文字地図に戻し、シーンと文字地図の差分が残っていないことをGitで確認した。 |
 | Coreのコンパイル（Day40、2026-11-20） | Unity付属のC#コンパイラーと.NET Standard 2.1の参照アセンブリを使い、`ActorMoved.cs` を含むCoreの4ファイルをライブラリとしてコンパイルした。終了コード0。 |
 | Unityの手動Play（Day39、2026-11-19〜20） | 本人が、表示調整後も青い床と箱を見分けられることをGameビューで確認した。Dで右の床 `(3, 1, -0.5)` に移ったことはInspectorの画像で確認した。本人は次のDで右壁に対して停止し、Aでは左の床へ進んでから次のAで左壁に対して停止することも確認した。新しく再生してW・Sをそれぞれ押すと、Consoleに入力ログが出て、開始座標 `(2, 1, -0.5)` に留まった。 |
@@ -29,23 +29,24 @@ Milestone 3「Unityへ表示する動く骨組み」を進めている。`GameSt
 | Unityの手動Play（Day36、2026-11-13） | 本人がGameビューで中央3マスの青い床を確認（再生中に仮プレイヤーのMesh Rendererを一時オフ）。文字地図の上段だけを `#.###` に変えると、予想どおり画面の上段左から2番目が青くなり、下段は壁のまま。上段を `#####` に戻して再生し、青い床が中央3マスだけに戻ることを確認した。 |
 | Unityの手動Play（Day35、2026-11-12） | 本人がConsoleで全3段それぞれのXが0〜4と出ることを確認。中央段は `False, True, True, True, False` で `#...#` と一致。Gameビューの画像で、外周の壁と中央のプレイヤー、床表示をまだ入れていない左右の空きマスを確認した。上下の向きはDay36に確認した。 |
 | Unityの手動Play（Day34、2026-11-11分） | 本人が `SampleScene` を再生し、GameビューとInspectorで `PlayerPreview` が `(2, 1, 0)`、`WallPreview` が `(4, 1, 0)` に表示されることを確認。シーン内の両スクリプト参照と対応する `.meta` のGUIDも一致。[Day34制作ログ](https://docs.google.com/document/d/19pUtebgwESrCnsTunv1FVOKEEPr782qDvYTyKHCb9uE/edit) |
+| GitHub ActionsのEditMode（Day41の作業ブランチ） | 移動結果を返す処理と成功ケースを追加した `3ae4ab1` で、`Vivienne.EditModeTests.dll` が成功15件・失敗0件・スキップ0件。[Day41のCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/44900551511) |
 | GitHub ActionsのEditMode（Day39のmain、2026-11-19） | 学習支援ルールを追記した `main` の `2e9b009` で、`Vivienne.EditModeTests.dll` が成功14件・失敗0件・スキップ0件。[mainのCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/44526897728) |
 | GitHub ActionsのEditMode（Day40の作業ブランチ、2026-11-20） | 移動結果データの準備を保存した `8a686cc` で、`Vivienne.EditModeTests.dll` が成功14件・失敗0件・スキップ0件。[Day40のCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/44751528859) |
 | GitHub ActionsのEditMode（Day39の作業ブランチ、2026-11-20） | 表示調整とWASD入力をつないだ `6042808` で、`Vivienne.EditModeTests.dll` が成功14件・失敗0件・スキップ0件。[Day39のCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/44553476769) |
 | GitHub ActionsのEditMode（Day38の作業ブランチ、2026-11-19） | 右移動を追加した `10df40e` で、`Vivienne.EditModeTests.dll` が成功14件・失敗0件・スキップ0件。[Day38のCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/44353898109) |
 | ローカルのEditMode（Day25、2026-10-26分） | 本人がUnity Test RunnerでCoreの14件を実行し、成功14・失敗0・スキップ0。提示画像と保存済みXMLで確認した記録。[当時の結果を含むDay33版](https://github.com/daiki-vivienne/game-set-automation-lab/blob/d9714518d0bbfedcd62eeedf69aabe4a3b382b96/PROJECT_STATUS.md) |
 
-Day41の移動結果の接続と成功テストを含むコミットのEditMode結果は、作業ブランチのCIで対象コミットを確認する。[作業ブランチのCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/workflows/editmode-tests.yml?query=branch%3Afeature%2Funity-position-preview)
+Day42のCI結果は作業ブランチの実行一覧から対象コミットを確認する。[作業ブランチのCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/workflows/editmode-tests.yml?query=branch%3Afeature%2Funity-position-preview)
 
 ## Gitと保存状態
 
-- 作業ブランチは `feature/unity-position-preview`。Day40の移動結果データの準備は `8a686cc`。Day41の保存対象は `GameState.cs`、`GameStateTests.cs`、本書。
+- 作業ブランチは `feature/unity-position-preview`。Day41に移動結果の接続と成功時のテストを `3ae4ab1` としてPush済み。Day42の保存対象は、壁・地図外のテストを補った `GameStateTests.cs` と本書。
 - Day39に `AGENTS.md` の学習支援ルール1項目を `main` の `2e9b009` としてPushした。
 - Unityが生成した `ProjectSettings/SceneTemplateSettings.json` は未追跡。
 
 ## 未確認・後続作業
 
-- 壁や地図外での `null` 戻り値のテスト、Unity側での移動結果の利用、入力・移動・表示の接続を確認するPlayModeテストは後続。
+- Unity側での移動結果の利用と、入力・移動・表示の接続を確認するPlayModeテストは後続。
 - CIはPushと同一リポジトリから `main` へのPRでEditModeを実行済み。外部fork PRではUnityジョブをスキップする設定で、実イベントは未検証。[Workflow](.github/workflows/editmode-tests.yml)・[PR #3](https://github.com/daiki-vivienne/game-set-automation-lab/pull/3)
 - Day34の保存済み差分には、Unityのシーン出力とプレビュースクリプトの行末空白が残っている。
 

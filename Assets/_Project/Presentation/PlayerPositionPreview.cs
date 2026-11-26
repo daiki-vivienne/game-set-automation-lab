@@ -26,30 +26,58 @@ public class PlayerPositionPreview: MonoBehaviour
         if (keyboard != null && keyboard.dKey.wasPressedThisFrame)
         {
             // ゲーム内の位置を更新したあと、その座標をUnity上のプレイヤーに反映する。
-            game.Move(Direction.Right, wallpreview.LevelMap);
+            ActorMoved moveResult = game.Move(Direction.Right, wallpreview.LevelMap);
             transform.position = new Vector3(game.X, game.Y, -0.5f);
             Debug.Log("Dキーを押した");
+            if (moveResult != null )
+            {
+                Debug.Log("移動前X = " + moveResult.FromX);
+                Debug.Log("移動前Y = " + moveResult.FromY);
+                Debug.Log("移動後X = " + moveResult.ToX);
+                Debug.Log("移動後Y = " + moveResult.ToY);
+            }
         }
         if (keyboard != null && keyboard.aKey.wasPressedThisFrame)
         {
             // ゲーム内の位置を更新したあと、その座標をUnity上のプレイヤーに反映する。
-            game.Move(Direction.Left, wallpreview.LevelMap);
+            ActorMoved moveResult = game.Move(Direction.Left, wallpreview.LevelMap);
             transform.position = new Vector3(game.X, game.Y, -0.5f);
             Debug.Log("Aキーを押した");
+            if (moveResult != null )
+            {
+                Debug.Log("移動前X = " + moveResult.FromX);
+                Debug.Log("移動前Y = " + moveResult.FromY);
+                Debug.Log("移動後X = " + moveResult.ToX);
+                Debug.Log("移動後Y = " + moveResult.ToY);
+            }
         }
         if (keyboard != null && keyboard.wKey.wasPressedThisFrame)
         {
             // ゲーム内の位置を更新したあと、その座標をUnity上のプレイヤーに反映する。
-            game.Move(Direction.Up, wallpreview.LevelMap);
+            ActorMoved moveResult = game.Move(Direction.Up, wallpreview.LevelMap);
             transform.position = new Vector3(game.X, game.Y, -0.5f);
             Debug.Log("Wキーを押した");
+            if (moveResult != null )
+            {
+                Debug.Log("移動前X = " + moveResult.FromX);
+                Debug.Log("移動前Y = " + moveResult.FromY);
+                Debug.Log("移動後X = " + moveResult.ToX);
+                Debug.Log("移動後Y = " + moveResult.ToY);
+            }
         }
         if (keyboard != null && keyboard.sKey.wasPressedThisFrame)
         {
             // ゲーム内の位置を更新したあと、その座標をUnity上のプレイヤーに反映する。
-            game.Move(Direction.Down, wallpreview.LevelMap);
+            ActorMoved moveResult = game.Move(Direction.Down, wallpreview.LevelMap);
             transform.position = new Vector3(game.X, game.Y, -0.5f);
             Debug.Log("Sキーを押した");
+            if (moveResult != null )
+            {
+                Debug.Log("移動前X = " + moveResult.FromX);
+                Debug.Log("移動前Y = " + moveResult.FromY);
+                Debug.Log("移動後X = " + moveResult.ToX);
+                Debug.Log("移動後Y = " + moveResult.ToY);
+            }
         }
     }
 }

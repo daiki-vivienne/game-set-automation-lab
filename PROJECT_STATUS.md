@@ -1,12 +1,12 @@
 # game-set-automation-lab 現在の状況
 
-最終更新 2026-12-02（Day45のDキー移動のPlayModeテスト）
+最終更新 2026-12-03（Day46のDキーによる右移動・壁停止のPlayModeテスト）
 
 ## 現在地と次の一手
 
-Milestone 3「Unityへ表示する動く骨組み」を進めている。`SampleScene` ではW・A・S・Dの移動結果をConsoleで手動確認済み。最初のPlayModeテストでは、テスト用キーボードでDを1回送り、`PlayerPreview` のUnity上の位置が `(2, 1)` から `(3, 1)` になることを自動で確認できた。
+Milestone 3「Unityへ表示する動く骨組み」を進めている。`SampleScene` ではW・A・S・Dの移動結果をConsoleで手動確認済み。ローカルのPlayModeテスト2件で、Dで `PlayerPreview` が `(2, 1)` から `(3, 1)` に移動し、右の壁に向けた次のDで `(3, 1)` に留まることを確認した。
 
-次は、Dキーの正常な移動を確認した1件を起点に、Milestone 3の残作業と、PlayModeテストで次に確かめる挙動を整理する。
+次は、右移動と壁停止の確認結果を踏まえて、Milestone 3の残作業と次に確かめる挙動を整理する。
 
 ## 実装済みと設計上の前提
 
@@ -20,7 +20,7 @@ Milestone 3「Unityへ表示する動く骨組み」を進めている。`Sample
 
 | 確認 | 対象と結果 |
 |---|---|
-| Unity Test RunnerのPlayMode（Day45、2026-12-02） | `Vivienne.PlayModeTests.dll` の `PressingDMovesPlayerOneTileRight` を `Run Selected` で実行し、1件成功・失敗0件・スキップ0件。シーン読み込み後に1フレーム待って開始位置を確認し、テスト用キーボードでDの入力を送ったあと、箱のX・Yが `(3, 1)` になることを確認した。結果XMLにもDキー入力と `(2, 1) → (3, 1)` のログが出た。入力機器の削除は `finally` に置いている。 |
+| Unity Test RunnerのPlayMode（Day46、2026-12-03） | `Vivienne.PlayModeTests.dll` の `PressingDMovesPlayerOneTileRight` と `PressingDTowardRightWallKeepsPlayerInPlace` を `Run All` で実行し、成功2件・失敗0件・スキップ0件。壁停止のテストは最初のDで `(3, 1)` に進み、Dを離してから再度押した後も同じ座標に留まることを確認した。`LogAssert.Expect` でD入力のログ2件を求め、結果XMLでも入力ログ2件と、最初の入力による移動ログを確認した。 |
 | Unityの手動Play（Day43、2026-11-27） | 開始位置 `(2, 1)` から、元の地図ではDで `(3, 1)`、Aで `(1, 1)` の移動結果をConsoleで確認。確認用地図ではWで `(2, 2)`、Sで `(2, 0)`。同じ方向への再入力では入力ログだけが増えた。確認用の地図は元に戻し、地図のスクリプトとシーンに差分がないことを確認した。 |
 | UnityのコマンドラインEditMode（Day42、2026-11-25） | Unity 6000.3.24f1を `-batchmode -nographics -runTests -testPlatform EditMode` で起動し、`Vivienne.EditModeTests.dll` の15件がすべて成功。失敗0件・スキップ0件。壁・地図外の既存テストで、1回の `Move` に対し `null` の戻り値、位置維持、向きの更新、ターン数0を確認した。 |
 | Unityの手動Play（Day40、2026-11-20） | 上下の中央を床にした確認用の文字地図で、本人が同じ開始位置 `(2, 1, -0.5)` から、Wで `(2, 2, -0.5)`、Sで `(2, 0, -0.5)` へ1マス進むことと、地図外に出ないことを確認した。確認後は元の文字地図に戻し、シーンと文字地図の差分が残っていないことをGitで確認した。 |
@@ -42,13 +42,13 @@ Milestone 3「Unityへ表示する動く骨組み」を進めている。`Sample
 
 ## Gitと保存状態
 
-- 作業ブランチは `feature/unity-position-preview`。Day45の保存対象は最初のPlayModeテストと対応する `.meta`、テスト用アセンブリ設定、本書。
+- 作業ブランチは `feature/unity-position-preview`。Day45の右移動テストを保存した `22a792c` に続き、Day46の壁停止テストと確認結果をこのブランチにまとめている。
 - Day39に `AGENTS.md` の学習支援ルール1項目を `main` の `2e9b009` としてPushした。
 - Unityが生成した `ProjectSettings/SceneTemplateSettings.json` は未追跡。
 
 ## 未確認・後続作業
 
-- PlayModeテストの自動確認はDキーで右の床へ進むケース1件。壁で止まるケースや他方向のPlayMode自動確認は未実施。現行CIの対象はEditMode。
+- PlayModeの自動確認は、Dで右の床へ進むケースと右の壁の手前で止まるケースの2件。他方向のPlayMode自動確認は未実施。現行CIの対象はEditMode。
 - CIはPushと同一リポジトリから `main` へのPRでEditModeを実行済み。外部fork PRではUnityジョブをスキップする設定で、実イベントは未検証。[Workflow](.github/workflows/editmode-tests.yml)・[PR #3](https://github.com/daiki-vivienne/game-set-automation-lab/pull/3)
 - Day34の保存済み差分には、Unityのシーン出力とプレビュースクリプトの行末空白が残っている。
 

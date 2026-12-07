@@ -19,12 +19,17 @@ public class PlayerMovementPlayModeTests
 
         // 入力前の状態を確認し、箱が見つからない場合はその場でテストを失敗させる。
         GameObject player = GameObject.Find("PlayerPreview");
+        Keyboard keyboard = null;
+        // テスト後に元の入力設定へ戻せるよう、変更前の値を控える。
+        InputSettings.EditorInputBehaviorInPlayMode originalInputBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
         Assert.That(player, Is.Not.Null);
         Assert.That(player.transform.position.x, Is.EqualTo(2f));
         Assert.That(player.transform.position.y, Is.EqualTo(1f));
-        Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
         try
         {
+            // GameビューにフォーカスがないCIでも、仮想キーボードのD入力が届くか検証する。
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            keyboard = InputSystem.AddDevice<Keyboard>();
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.D));
             // Unityが入力を処理して箱の位置を更新できるよう、1フレーム待つ。
             yield return null;
@@ -34,8 +39,13 @@ public class PlayerMovementPlayModeTests
         }
         finally
         {
+            // 後続のテストに影響しないよう、失敗した場合も元の入力設定へ戻す。
+            InputSystem.settings.editorInputBehaviorInPlayMode = originalInputBehavior;
             // 座標の確認で失敗しても、テスト用に追加したキーボードを片づける。
-            InputSystem.RemoveDevice(keyboard);
+            if (keyboard != null)
+            {
+                InputSystem.RemoveDevice(keyboard);
+            }
         }
     }
 

@@ -30,6 +30,7 @@ public class PlayerMovementPlayModeTests
             // GameビューにフォーカスがないCIでも、仮想キーボードのD入力が届くか検証する。
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             keyboard = InputSystem.AddDevice<Keyboard>();
+            Debug.Log($"入力確認 keyboard={keyboard.enabled}, InputSystem.setting={InputSystem.settings.backgroundBehavior}");
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.D));
             // Unityが入力を処理して箱の位置を更新できるよう、1フレーム待つ。
             yield return null;

@@ -66,9 +66,16 @@ public class PlayerMovementPlayModeTests
         Assert.That(player, Is.Not.Null);
         Assert.That(player.transform.position.x, Is.EqualTo(2f));
         Assert.That(player.transform.position.y, Is.EqualTo(1f));
-        Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+        Keyboard keyboard = null;
+        // テスト後に元の入力設定へ戻せるよう、変更前の値を控える。
+        InputSettings.EditorInputBehaviorInPlayMode originalInputBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
+        InputSettings.BackgroundBehavior originalBackgroundBehavior = InputSystem.settings.backgroundBehavior;
         try
         {
+            // GameビューにフォーカスがないCIでも、仮想キーボードのD入力が届くか検証する。
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            keyboard = InputSystem.AddDevice<Keyboard>();
             // 座標だけでは2回目の入力が届かなくても合格するため、Dを押すたびにログを1件期待する。
             LogAssert.Expect(LogType.Log, "Dキーを押した");
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.D));
@@ -89,8 +96,14 @@ public class PlayerMovementPlayModeTests
         }
         finally
         {
+            // 後続のテストに影響しないよう、失敗した場合も元の入力設定へ戻す。
+            InputSystem.settings.backgroundBehavior = originalBackgroundBehavior;
+            InputSystem.settings.editorInputBehaviorInPlayMode = originalInputBehavior;
             // 座標の確認で失敗しても、テスト用に追加したキーボードを片づける。
-            InputSystem.RemoveDevice(keyboard);
+            if (keyboard != null)
+            {
+                InputSystem.RemoveDevice(keyboard);
+            }
         }
     }
 }

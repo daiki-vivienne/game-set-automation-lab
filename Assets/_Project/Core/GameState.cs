@@ -42,9 +42,9 @@ public class GameState
         get { return turnCount; }
     }
 
-    // 渡された方向へ移動を試みる。結果はX・Y・Facing・TurnCountから読む。
+    // 渡された方向へ移動を試み、成功したときは移動前後の座標を返す。
     // 上下左右に対応。mapは呼び出す側が用意した地図を受け取る。
-    public void Move( Direction direction, FixedMap map )
+    public ActorMoved Move( Direction direction, FixedMap map )
     {
         // 歩けるかどうかに関係なく、入力された方向を向く。
         facing = direction;
@@ -77,13 +77,19 @@ public class GameState
         // 地形の判定は地図に任せる。壁や地図外なら、この中の状態更新を行わない。
         if (map.IsWalkable( nextX, nextY ))
         {
+            // 移動結果に出発地点も含めるため、座標を更新する前に現在位置を控える。
+            int beforeX = x;
+            int beforeY = y;
             // 歩けると分かった候補を現在位置に反映し、移動分の1ターンを加える。
             x = nextX;
             y = nextY;
             turnCount = turnCount + 1;
+            // コンストラクターで移動前後の座標をまとめ、Moveの呼び出し元に渡す。
+            return new ActorMoved( beforeX, beforeY, nextX, nextY );
         }
+        // 壁や地図外で止まったときは、移動した出来事がないため null を返す。
+        return null;
     }
-
     // 移動せず、指定された方向を向く命令。地形を調べないため地図は受け取らない。
     // 位置とターン数は変更せず、変更後の向きはFacingから読み取る。
     public void ChangeFacing(Direction direction)
@@ -91,4 +97,4 @@ public class GameState
         facing = direction;
     }
         
-}    
+}

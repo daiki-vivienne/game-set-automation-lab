@@ -92,7 +92,8 @@ public class GameStateTests
         string[] mapRows = new string[] { "#####", "#...#", "#...#", "#####" };
         FixedMap map = new FixedMap(mapRows);
         GameState game = new GameState(3, 1, Direction.Up);
-        game.Move(Direction.Right, map);
+        ActorMoved moveResult = game.Move(Direction.Right, map);
+        Assert.That(moveResult, Is.Null);
         Assert.That(game.X, Is.EqualTo(3));
         Assert.That(game.Y, Is.EqualTo(1));
         Assert.That(game.Facing, Is.EqualTo(Direction.Right));
@@ -107,7 +108,8 @@ public class GameStateTests
         string[] mapRows = new string[] { "#####", "#...#", "#....", "#####" };
         FixedMap map = new FixedMap(mapRows);
         GameState game = new GameState(4, 1, Direction.Up);
-        game.Move(Direction.Right, map);
+        ActorMoved moveResult = game.Move(Direction.Right, map);
+        Assert.That(moveResult, Is.Null);
         Assert.That(game.X, Is.EqualTo(4));
         Assert.That(game.Y, Is.EqualTo(1));
         Assert.That(game.Facing, Is.EqualTo(Direction.Right));
@@ -127,6 +129,19 @@ public class GameStateTests
         Assert.That(game.TurnCount, Is.EqualTo(0));
 
     }
-
+    // 右隣の床へ移動したとき、戻り値から移動元と移動先を確認できることを確かめる。
+    [Test]
+    public void MoveRightOnFloorReturnsBeforeAndAfterCoordinates()
+    {
+        string[] mapRows = new string[] { "#####", "#...#", "#####" };
+        FixedMap map = new FixedMap(mapRows);
+        GameState game = new GameState(2, 1, Direction.Up);
+        // Moveを1回呼び、返った移動結果のプロパティから座標を読む。
+        ActorMoved moveResult = game.Move(Direction.Right, map);
+        Assert.That(moveResult.FromX, Is.EqualTo(2));
+        Assert.That(moveResult.FromY, Is.EqualTo(1));
+        Assert.That(moveResult.ToX, Is.EqualTo(3));
+        Assert.That(moveResult.ToY, Is.EqualTo(1));
+    }
 
 }

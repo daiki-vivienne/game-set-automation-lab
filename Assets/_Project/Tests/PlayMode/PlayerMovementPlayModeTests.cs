@@ -32,11 +32,9 @@ public class PlayerMovementPlayModeTests
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             keyboard = InputSystem.AddDevice<Keyboard>();
-            Debug.Log($"入力確認 keyboard={keyboard.enabled}, InputSystem.setting={InputSystem.settings.backgroundBehavior}");
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.D));
             // Unityが入力を処理して箱の位置を更新できるよう、1フレーム待つ。
             yield return null;
-            Debug.Log($"入力確認 focus={Application.isFocused}, dPressed={keyboard.dKey.isPressed}");
             Assert.That(player.transform.position.x, Is.EqualTo(3f));
             Assert.That(player.transform.position.y, Is.EqualTo(1f));
         }

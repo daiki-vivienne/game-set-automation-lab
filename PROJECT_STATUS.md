@@ -1,12 +1,12 @@
 # game-set-automation-lab 現在の状況
 
-最終更新 2026-12-03（Day46のDキーによる右移動・壁停止のPlayModeテスト）
+最終更新 2026-12-16
 
 ## 現在地と次の一手
 
-Milestone 3「Unityへ表示する動く骨組み」を進めている。`SampleScene` ではW・A・S・Dの移動結果をConsoleで手動確認済み。ローカルのPlayModeテスト2件で、Dで `PlayerPreview` が `(2, 1)` から `(3, 1)` に移動し、右の壁に向けた次のDで `(3, 1)` に留まることを確認した。
+Milestone 3「Unityへ表示する動く骨組み」のPRを準備している。右移動の調査用ログ2行を削除し、ローカルのPlayModeは右移動・壁停止ともに成功した。入力設定の保存・切り替え・復元は各テストに置く。直近のCI成功はログ削除前の `2b55d0f` で、削除後のCIとPR作成はこれから。
 
-次は、右移動と壁停止の確認結果を踏まえて、Milestone 3の残作業と次に確かめる挙動を整理する。
+次は、mainとの差分と日本語・英語のPR案を確認し、承認後にログ削除と現在地をコミットしてPushする。PRのCIでPlayMode 2件とEditMode 15件の実行結果を確認する。
 
 ## 実装済みと設計上の前提
 
@@ -20,7 +20,10 @@ Milestone 3「Unityへ表示する動く骨組み」を進めている。`Sample
 
 | 確認 | 対象と結果 |
 |---|---|
-| Unity Test RunnerのPlayMode（Day46、2026-12-03） | `Vivienne.PlayModeTests.dll` の `PressingDMovesPlayerOneTileRight` と `PressingDTowardRightWallKeepsPlayerInPlace` を `Run All` で実行し、成功2件・失敗0件・スキップ0件。壁停止のテストは最初のDで `(3, 1)` に進み、Dを離してから再度押した後も同じ座標に留まることを確認した。`LogAssert.Expect` でD入力のログ2件を求め、結果XMLでも入力ログ2件と、最初の入力による移動ログを確認した。 |
+| Unity Test RunnerのPlayMode（2026-12-16） | 右移動の調査用ログ2行を削除した状態で右移動と壁停止を実行し、成功2件・失敗0件・スキップ0件。調査用の「入力確認」は0件。壁停止はD入力ログ2件が出て、2回目のDのあとも `(3, 1)` の座標チェックを通過した。 |
+| GitHub Actions（2026-12-15、作業ブランチの `2b55d0f`） | EditModeは成功15件・失敗0件・スキップ0件。PlayModeは成功2件・失敗0件・スキップ0件。右移動は `focus=False` でも `keyboard.enabled=True`、`dPressed=True`。壁停止はD入力ログ2件と2回目のDのあとの座標チェック `(3, 1)` を確認。[最新CI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/49568493332) |
+| GitHub Actions（比較元、2026-12-11、`43016cb`） | EditModeは15件成功。PlayModeは右移動1件が成功し、壁停止はD入力ログが出ず失敗。右移動に限って `backgroundBehavior` を一時的に `IgnoreFocus` に変更していた。[比較元のCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/48794394331) |
+| GitHub Actions（比較元、2026-12-08、`cdfe526`） | EditModeは15件成功。PlayModeは2件とも失敗。右移動は `backgroundBehavior=ResetAndDisableNonBackgroundDevices`、D入力直前の `keyboard.enabled=False`、入力後の `dPressed=False`、最終Xは `2`。[比較元のCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/48069117741) |
 | Unityの手動Play（Day43、2026-11-27） | 開始位置 `(2, 1)` から、元の地図ではDで `(3, 1)`、Aで `(1, 1)` の移動結果をConsoleで確認。確認用地図ではWで `(2, 2)`、Sで `(2, 0)`。同じ方向への再入力では入力ログだけが増えた。確認用の地図は元に戻し、地図のスクリプトとシーンに差分がないことを確認した。 |
 | UnityのコマンドラインEditMode（Day42、2026-11-25） | Unity 6000.3.24f1を `-batchmode -nographics -runTests -testPlatform EditMode` で起動し、`Vivienne.EditModeTests.dll` の15件がすべて成功。失敗0件・スキップ0件。壁・地図外の既存テストで、1回の `Move` に対し `null` の戻り値、位置維持、向きの更新、ターン数0を確認した。 |
 | Unityの手動Play（Day40、2026-11-20） | 上下の中央を床にした確認用の文字地図で、本人が同じ開始位置 `(2, 1, -0.5)` から、Wで `(2, 2, -0.5)`、Sで `(2, 0, -0.5)` へ1マス進むことと、地図外に出ないことを確認した。確認後は元の文字地図に戻し、シーンと文字地図の差分が残っていないことをGitで確認した。 |
@@ -42,14 +45,14 @@ Milestone 3「Unityへ表示する動く骨組み」を進めている。`Sample
 
 ## Gitと保存状態
 
-- 作業ブランチは `feature/unity-position-preview`。Day45の右移動テストを保存した `22a792c` に続き、Day46の壁停止テストと確認結果をこのブランチにまとめている。
+- 作業ブランチは `feature/unity-position-preview`。`2b55d0f` までPush済み。調査用ログの削除と、この現在地の更新はローカルで未コミット。
 - Day39に `AGENTS.md` の学習支援ルール1項目を `main` の `2e9b009` としてPushした。
 - Unityが生成した `ProjectSettings/SceneTemplateSettings.json` は未追跡。
 
 ## 未確認・後続作業
 
-- PlayModeの自動確認は、Dで右の床へ進むケースと右の壁の手前で止まるケースの2件。他方向のPlayMode自動確認は未実施。現行CIの対象はEditMode。
-- CIはPushと同一リポジトリから `main` へのPRでEditModeを実行済み。外部fork PRではUnityジョブをスキップする設定で、実イベントは未検証。[Workflow](.github/workflows/editmode-tests.yml)・[PR #3](https://github.com/daiki-vivienne/game-set-automation-lab/pull/3)
+- PlayModeの自動確認は右移動と壁停止の2件。他方向のPlayMode自動確認は未実施。ROADMAPの `MoveCommand` 経由の入力は未実装で、現状は入力方向を `GameState.Move` へ直接渡している。Milestone 3との対応はPRに明記し、ChatGPT Workと確認する。
+- CIはPushと同一リポジトリからのPRを対象とする設定。作業ブランチへのPushでEditModeとPlayModeの両ジョブが実行された。外部fork PRではUnityジョブをスキップする設定で、実イベントは未検証。[Workflow](.github/workflows/editmode-tests.yml)・[PR #3](https://github.com/daiki-vivienne/game-set-automation-lab/pull/3)
 - Day34の保存済み差分には、Unityのシーン出力とプレビュースクリプトの行末空白が残っている。
 
 ## 設計資料と過去の記録

@@ -143,5 +143,17 @@ public class GameStateTests
         Assert.That(moveResult.ToX, Is.EqualTo(3));
         Assert.That(moveResult.ToY, Is.EqualTo(1));
     }
+    //右隣にいる敵へ攻撃したときHPが１減ることを確認する。
+    [Test]
+    public void AttackRightAdjacentEnemyReducesHp()
+    {
+        // Arrange（準備）
+        GameState game = new GameState(2, 1, Direction.Right);
+        Enemy enemy = new Enemy(3, 1, 3);
+        // Act（実行）
+        game.Attack(enemy);
+        // Assert（確認）
+        Assert.That(enemy.HP, Is.EqualTo(2));
+    }
 
 }

@@ -1,4 +1,7 @@
 // ゲームの位置・向き・ターン数を保持し、外から現在の状態を読めるようにする型。
+
+using System.Runtime.ExceptionServices;
+
 public class GameState
 {
     // このGameStateの状態を保存するフィールド。外から直接書き換えさせないためprivateにする。
@@ -95,6 +98,21 @@ public class GameState
     public void ChangeFacing(Direction direction)
     {
         facing = direction;
+    }
+
+    // 最初の戦闘ケースでは、右を向いたプレイヤーの前方1マスを攻撃先にする。
+    public void Attack(Enemy enemy)
+    {
+        if (facing == Direction.Right)
+        {
+            int targetX = x + 1;
+            int targetY = y ;
+            // XとYの両方を比べて、攻撃先のマスにいる敵だけにダメージを与える。
+            if (targetX == enemy.X && targetY == enemy.Y)
+            {
+                enemy.TakeDamage(1);
+            }
+        }
     }
         
 }

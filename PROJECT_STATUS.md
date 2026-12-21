@@ -1,12 +1,14 @@
 # game-set-automation-lab 現在の状況
 
-最終更新 2026-12-16
+最終更新 2026-12-21
 
 ## 現在地と次の一手
 
-Milestone 3「Unityへ表示する動く骨組み」のPRを準備している。右移動の調査用ログ2行を削除し、ローカルのPlayModeは右移動・壁停止ともに成功した。入力設定の保存・切り替え・復元は各テストに置く。直近のCI成功はログ削除前の `2b55d0f` で、削除後のCIとPR作成はこれから。
+Milestone 3「Unityへ表示する動く骨組み」はPR #4をmainに通常マージして完了。マージコミット `b930ce6` のmainのCIでPlayMode 2件・EditMode 15件がすべて成功した。戦闘用の `feature/milestone-4-combat` を同コミットから作成した。[PR #4](https://github.com/daiki-vivienne/game-set-automation-lab/pull/4)・[mainのCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/49815387772)
 
-次は、mainとの差分と日本語・英語のPR案を確認し、承認後にログ削除と現在地をコミットしてPushする。PRのCIでPlayMode 2件とEditMode 15件の実行結果を確認する。
+Milestone 4は `feature/milestone-4-combat` で進行中。右向きのプレイヤーが右隣の敵を通常攻撃するとHPが減るケースを、CoreのEditModeテストで確認した。
+
+次は、ステージ済みの戦闘機能とテストをコミットし、最新の `main` を戦闘ブランチに取り込む。
 
 ## 実装済みと設計上の前提
 
@@ -14,14 +16,22 @@ Milestone 3「Unityへ表示する動く骨組み」のPRを準備している�
 - **移動結果**。`Move` は、移動できたときに `ActorMoved` を作って返し、壁や地図外で止まったときは `null` を返す。成功時は、座標を更新する前に控えた移動元と、地形判定を通った移動先のX・Yを `ActorMoved` に持たせる。[TECH_ARCHITECTURE §5–6](https://drive.google.com/file/d/10wfhZBM1yn0YHzlrLL0v2yc-4tp5_Ab0/view?usp=drivesdk)
 - **座標と地形**は左下が原点で、右へX、上へYが増える。文字地図は上から保存するため、`FixedMap` は範囲内か確認してから `Height - 1 - y` で行を選ぶ。`IsWalkable` は床で `true`、壁と地図外で `false` を返す。複数マスの表示でこの判定を使う場合は、対象座標が地図内であることを確認する。
 - **Unity表示と入力**（`Assets/_Project/Presentation`）はCoreを参照し、CoreはUnityに依存しない。`WallPositionPreview` は `Start()` で `FixedMap` を1つ作り、各マスの `IsWalkable` の結果に応じて壁と青い床を地図と同じX・Y、Z=0に表示する。`PlayerPositionPreview` は `Start()` で `GameState` を初期化する。W・A・S・Dを押した瞬間に `GameState.Move` を呼び、更新後の `GameState.X` と `Y` を `transform.position` に反映する。表示のZは `-0.5f`、箱のScaleはシーンで `(0.5, 0.5, 0.5)`。入力には `Unity.InputSystem` を使う。
-- **開発環境**はUnity 6.3 LTS（6000.3.24f1、Universal 3D／URP）、Rider、Unity Test Framework 1.6.0。CoreのEditModeテストは `GameStateTests` 9件（初期状態・移動・向き・移動結果）、`FixedMapTest` 6件（寸法・範囲・歩行可否）。
+- **通常攻撃**。今回の期待動作は、右向きのプレイヤーが右隣の敵を攻撃すると敵のHPが減ること。実装では `GameState.Attack` が右向きと対象の座標を判定し、`Enemy.TakeDamage` がHPを更新する。テストはプレイヤーを `(2, 1)`、敵を `(3, 1)` に置き、HPが3から2になることを確認する。初期HP 3とダメージ 1は検証用の仮値。
+- **開発環境**はUnity 6.3 LTS（6000.3.24f1、Universal 3D／URP）、Rider、Unity Test Framework 1.6.0。CoreのEditModeテストは `GameStateTests` 10件（初期状態・移動・向き・移動結果・通常攻撃）、`FixedMapTest` 6件（寸法・範囲・歩行可否）。
 
 ## 最新の確認結果
 
+Day53（2026-12-21）のRider実行報告では、`AttackRightAdjacentEnemyReducesHp` 単体で1件、`GameStateTests` で10件、EditMode全体で16件、PlayMode全体で2件が成功。EditMode全体とPlayMode全体の失敗は各0件。スキップ数は報告なし。文書更新時の再実行は未実施。
+
+### Milestone 3までの確認記録
+
 | 確認 | 対象と結果 |
 |---|---|
+| GitHub Actions（main、2026-12-16、マージ後の `b930ce6`） | PlayModeは成功2件・失敗0件・スキップ0件、EditModeは成功15件・失敗0件・スキップ0件。壁停止の出力にD入力ログ2件を確認。[mainのCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/49815387772) |
 | Unity Test RunnerのPlayMode（2026-12-16） | 右移動の調査用ログ2行を削除した状態で右移動と壁停止を実行し、成功2件・失敗0件・スキップ0件。調査用の「入力確認」は0件。壁停止はD入力ログ2件が出て、2回目のDのあとも `(3, 1)` の座標チェックを通過した。 |
-| GitHub Actions（2026-12-15、作業ブランチの `2b55d0f`） | EditModeは成功15件・失敗0件・スキップ0件。PlayModeは成功2件・失敗0件・スキップ0件。右移動は `focus=False` でも `keyboard.enabled=True`、`dPressed=True`。壁停止はD入力ログ2件と2回目のDのあとの座標チェック `(3, 1)` を確認。[最新CI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/49568493332) |
+| GitHub Actions（Pull Request、2026-12-16、PR #4のhead `8472762`） | mainとの統合を検証するコミット `e6d5789` で、PlayModeは成功2件・失敗0件・スキップ0件、EditModeは成功15件・失敗0件・スキップ0件。壁停止はD入力ログ2件と2回目のDのあとの座標 `(3, 1)` を確認。[PRのCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/49802075972) |
+| GitHub Actions（Push、2026-12-16、作業ブランチの `8472762`） | PlayModeは成功2件・失敗0件・スキップ0件、EditModeは成功15件・失敗0件・スキップ0件。[PushのCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/49802031008) |
+| GitHub Actions（調査ログ削除前、2026-12-15、`2b55d0f`） | PlayMode 2件とEditMode 15件が成功。右移動では `focus=False` でも `keyboard.enabled=True`、`dPressed=True` を確認した。[調査ログ削除前のCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/49568493332) |
 | GitHub Actions（比較元、2026-12-11、`43016cb`） | EditModeは15件成功。PlayModeは右移動1件が成功し、壁停止はD入力ログが出ず失敗。右移動に限って `backgroundBehavior` を一時的に `IgnoreFocus` に変更していた。[比較元のCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/48794394331) |
 | GitHub Actions（比較元、2026-12-08、`cdfe526`） | EditModeは15件成功。PlayModeは2件とも失敗。右移動は `backgroundBehavior=ResetAndDisableNonBackgroundDevices`、D入力直前の `keyboard.enabled=False`、入力後の `dPressed=False`、最終Xは `2`。[比較元のCI](https://github.com/daiki-vivienne/game-set-automation-lab/actions/runs/48069117741) |
 | Unityの手動Play（Day43、2026-11-27） | 開始位置 `(2, 1)` から、元の地図ではDで `(3, 1)`、Aで `(1, 1)` の移動結果をConsoleで確認。確認用地図ではWで `(2, 2)`、Sで `(2, 0)`。同じ方向への再入力では入力ログだけが増えた。確認用の地図は元に戻し、地図のスクリプトとシーンに差分がないことを確認した。 |
@@ -45,14 +55,18 @@ Milestone 3「Unityへ表示する動く骨組み」のPRを準備している�
 
 ## Gitと保存状態
 
-- 作業ブランチは `feature/unity-position-preview`。`2b55d0f` までPush済み。調査用ログの削除と、この現在地の更新はローカルで未コミット。
+- Day52の学習ルール更新は、GitHubでPR #5の `main` への通常マージ（`b0a58c2`）を確認。手元の `main`、`origin/main`、戦闘ブランチのHEADはすべて `b930ce6` で、PR #5の変更は戦闘ブランチに未取り込み。[PR #5](https://github.com/daiki-vivienne/game-set-automation-lab/pull/5)
+- 戦闘機能とテストは未コミット。`Enemy.cs`、対応する `Enemy.cs.meta`、`GameState.cs`、`GameStateTests.cs` はステージ済みで、作業ツリーと一致。ステージ済みの `Enemy.cs` に座標・HP・ダメージ処理が含まれることを確認した。`PROJECT_STATUS.md` は未ステージ。
 - Day39に `AGENTS.md` の学習支援ルール1項目を `main` の `2e9b009` としてPushした。
 - Unityが生成した `ProjectSettings/SceneTemplateSettings.json` は未追跡。
 
 ## 未確認・後続作業
 
-- PlayModeの自動確認は右移動と壁停止の2件。他方向のPlayMode自動確認は未実施。ROADMAPの `MoveCommand` 経由の入力は未実装で、現状は入力方向を `GameState.Move` へ直接渡している。Milestone 3との対応はPRに明記し、ChatGPT Workと確認する。
-- CIはPushと同一リポジトリからのPRを対象とする設定。作業ブランチへのPushでEditModeとPlayModeの両ジョブが実行された。外部fork PRではUnityジョブをスキップする設定で、実イベントは未検証。[Workflow](.github/workflows/editmode-tests.yml)・[PR #3](https://github.com/daiki-vivienne/game-set-automation-lab/pull/3)
+- 右以外への攻撃、空振り、攻撃によるターン消費はDay53の検証範囲外。今回の戦闘差分のCIと、最新の `main` を取り込んだ状態での動作は未確認。
+
+- 入力の設計はChatGPT Workと合意済み。Milestone 3ではWASDの `Direction` を `GameState.Move` に直接渡す。`MoveCommand` の導入は後続に回し、Milestone 4で攻撃入力を設計するときに移動と攻撃の共通の入口を検討する。
+- PlayModeの自動確認は右移動と壁停止の2件。他方向のPlayMode自動確認は未実施。
+- 作業ブランチへのPushと同一リポジトリからのPRで、EditModeとPlayModeが実行された。外部fork PRではUnityジョブをスキップする設定で、実イベントは未検証。[Workflow](.github/workflows/editmode-tests.yml)
 - Day34の保存済み差分には、Unityのシーン出力とプレビュースクリプトの行末空白が残っている。
 
 ## 設計資料と過去の記録

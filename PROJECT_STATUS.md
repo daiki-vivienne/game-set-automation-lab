@@ -8,7 +8,7 @@ Milestone 3「Unityへ表示する動く骨組み」はPR #4をmainに通常マ�
 
 Milestone 4は `feature/milestone-4-combat` で進行中。右向きのプレイヤーが右隣の敵を通常攻撃するとHPが減るケースを、CoreのEditModeテストで確認した。
 
-次は、ステージ済みの戦闘機能とテストをコミットし、最新の `main` を戦闘ブランチに取り込む。
+次は、右向きのプレイヤーが右隣以外の敵を攻撃しても、敵のHPが減らないことを確認するEditModeテストを検討する。
 
 ## 実装済みと設計上の前提
 
@@ -55,14 +55,14 @@ Day53（2026-12-21）のRider実行報告では、`AttackRightAdjacentEnemyReduc
 
 ## Gitと保存状態
 
-- Day52の学習ルール更新は、GitHubでPR #5の `main` への通常マージ（`b0a58c2`）を確認。手元の `main`、`origin/main`、戦闘ブランチのHEADはすべて `b930ce6` で、PR #5の変更は戦闘ブランチに未取り込み。[PR #5](https://github.com/daiki-vivienne/game-set-automation-lab/pull/5)
-- 戦闘機能とテストは未コミット。`Enemy.cs`、対応する `Enemy.cs.meta`、`GameState.cs`、`GameStateTests.cs` はステージ済みで、作業ツリーと一致。ステージ済みの `Enemy.cs` に座標・HP・ダメージ処理が含まれることを確認した。`PROJECT_STATUS.md` は未ステージ。
+- Day52のPR #5はmainに通常マージ済み（`b0a58c2`）。Day53に戦闘ブランチへ取り込み済み（`37ab88d`）。取り込みによる変更は`AGENTS.md`のみ。
+- 通常攻撃の実装とテストは`220f836`でコミット済み。戦闘ブランチへのPushは未実施。
 - Day39に `AGENTS.md` の学習支援ルール1項目を `main` の `2e9b009` としてPushした。
 - Unityが生成した `ProjectSettings/SceneTemplateSettings.json` は未追跡。
 
 ## 未確認・後続作業
 
-- 右以外への攻撃、空振り、攻撃によるターン消費はDay53の検証範囲外。今回の戦闘差分のCIと、最新の `main` を取り込んだ状態での動作は未確認。
+- 右以外への攻撃、空振り、攻撃によるターン消費はDay53の検証範囲外。戦闘差分のCIとmain取り込み後のテスト再実行は未確認。
 
 - 入力の設計はChatGPT Workと合意済み。Milestone 3ではWASDの `Direction` を `GameState.Move` に直接渡す。`MoveCommand` の導入は後続に回し、Milestone 4で攻撃入力を設計するときに移動と攻撃の共通の入口を検討する。
 - PlayModeの自動確認は右移動と壁停止の2件。他方向のPlayMode自動確認は未実施。

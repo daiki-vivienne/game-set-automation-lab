@@ -155,5 +155,41 @@ public class GameStateTests
         // Assert（確認）
         Assert.That(enemy.HP, Is.EqualTo(2));
     }
+    // 右向きのプレイヤーが右斜め上にいる敵に攻撃してもHPが減らないことを確認する
+    [Test]
+    public void AttackUpperRightEnemyDoesNotReduceHp()
+    {
+        // Arrange（準備）
+        GameState game = new GameState(2, 1, Direction.Right);
+        Enemy enemy = new Enemy(3, 2, 3);
+        // Act（実行）
+        game.Attack(enemy);
+        // Assert（確認）
+        Assert.That(enemy.HP, Is.EqualTo(3));
+    }
+    // 右向きのプレイヤーが左隣にいる敵に攻撃してもHPが減らないことを確認する
+    [Test]
+    public void AttackLeftAdjacentEnemyDoesNotReduceHp()
+    {
+        // Arrange（準備）
+        GameState game = new GameState(2, 1, Direction.Right);
+        Enemy enemy = new Enemy(1, 1, 3);
+        // Act（実行）
+        game.Attack(enemy);
+        // Assert（確認）
+        Assert.That(enemy.HP, Is.EqualTo(3));
+    }
+    // 右向きのプレイヤーが右に2マス離れた敵に攻撃してもHPが減らないことを確認する
+    [Test]
+    public void AttackEnemyTwoTilesToTheRightDoesNotReduceHp()
+    {
+        // Arrange（準備）
+        GameState game = new GameState(2, 1, Direction.Right);
+        Enemy enemy = new Enemy(4, 1, 3);
+        // Act（実行）
+        game.Attack(enemy);
+        // Assert（確認）
+        Assert.That(enemy.HP, Is.EqualTo(3));
+    }
 
 }

@@ -44,23 +44,18 @@ public class GameState
     {
         get { return turnCount; }
     }
-
-    // 渡された方向へ移動を試み、成功したときは移動前後の座標を返す。
-    // 上下左右に対応。mapは呼び出す側が用意した地図を受け取る。
-    public ActorMoved Move( Direction direction, FixedMap map )
+    // 指定された座標から、指定された方向の1マス先の座標を計算して返す。
+    private (int X, int Y) GetNextPosition(int startX, int startY, Direction direction)
     {
-        // 歩けるかどうかに関係なく、入力された方向を向く。
-        facing = direction;
-        // 地形を確認するまでは現在位置を変えず、別の変数で移動先候補を計算する。
-        int nextX = x;
-        int nextY = y;
+        int nextX = startX;
+        int nextY = startY;
         // Rightという値を受け取った場合、候補のXを1増やすことで右移動を表す。
         if (direction == Direction.Right)
         {
             nextX = nextX + 1;
         }
 
-        // 左はXを減らす。現在位置ではなく、移動先候補だけを変える。
+        // 左はXを減らす。現在位置ではなく、候補だけを変える。
         if (direction == Direction.Left)
         {
             nextX = nextX - 1;
@@ -72,11 +67,20 @@ public class GameState
             nextY = nextY + 1;
         }
 
-        // 下では候補のYを1減らし、歩けるかの確認は後の共通処理に任せる。
+        // 下では候補のYを1減らす。
         if (direction == Direction.Down)
         {
             nextY = nextY - 1;
         }
+        return (nextX, nextY);
+    }
+    // 渡された方向へ移動を試み、成功したときは移動前後の座標を返す。
+    // 上下左右に対応。mapは呼び出す側が用意した地図を受け取る。
+    public ActorMoved Move( Direction direction, FixedMap map )
+    {
+        // 歩けるかどうかに関係なく、入力された方向を向く。
+        facing = direction;
+        (int nextX, int nextY) = GetNextPosition(x, y, direction);
         // 地形の判定は地図に任せる。壁や地図外なら、この中の状態更新を行わない。
         if (map.IsWalkable( nextX, nextY ))
         {
@@ -100,19 +104,14 @@ public class GameState
         facing = direction;
     }
 
-    // 最初の戦闘ケースでは、右を向いたプレイヤーの前方1マスを攻撃先にする。
+    // プレイヤーの前方1マスを攻撃先にする。
     public void Attack(Enemy enemy)
     {
-        if (facing == Direction.Right)
+        (int targetX, int targetY) = GetNextPosition(x, y, facing);
+        // XとYの両方を比べて、攻撃先のマスにいる敵だけにダメージを与える。
+        if (targetX == enemy.X && targetY == enemy.Y)
         {
-            int targetX = x + 1;
-            int targetY = y ;
-            // XとYの両方を比べて、攻撃先のマスにいる敵だけにダメージを与える。
-            if (targetX == enemy.X && targetY == enemy.Y)
-            {
-                enemy.TakeDamage(1);
-            }
+            enemy.TakeDamage(1);
         }
     }
-        
 }
